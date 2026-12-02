@@ -4,6 +4,7 @@ name: shoplite-csv
 services:
   postgres:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: shoplite
       POSTGRES_USER: shoplite
@@ -21,6 +22,8 @@ services:
 
   api:
     build: ../app
+    restart: unless-stopped
+    mem_limit: 512m
     environment:
       DB_HOST: postgres
       DB_PORT: "5432"
@@ -43,6 +46,7 @@ services:
 
   gateway:
     image: nginx:1.27-alpine
+    restart: unless-stopped
     ports:
       - "8090:80"
     volumes:

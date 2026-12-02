@@ -6,11 +6,8 @@ on:
       - 'deploy-*'
 
 jobs:
-  image:
+  test:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
     steps:
       - uses: actions/checkout@v4
 
@@ -23,6 +20,15 @@ jobs:
       - name: Test
         working-directory: app
         run: chmod +x gradlew && ./gradlew test
+
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
 
       - name: Lowercase repository owner
         id: meta
@@ -41,4 +47,8 @@ jobs:
           context: ./app
           file: ./app/Dockerfile
           push: true
-          tags: ghcr.io/${{ steps.meta.outputs.owner }}/shoplite-api:${{ github.ref_name }}
+          build-args: |
+            APP_VERSION=${{ github.ref_name }}
+          tags: |
+            ghcr.io/${{ steps.meta.outputs.owner }}/shoplite-api:${{ github.ref_name }}
+            ghcr.io/${{ steps.meta.outputs.owner }}/shoplite-api:latest
