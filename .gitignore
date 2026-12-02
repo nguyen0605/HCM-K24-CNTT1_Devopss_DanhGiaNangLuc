@@ -10,3 +10,5 @@ build/
 *.log
 *secrets.properties
 **/secrets.properties
+*.env
+**/.env
